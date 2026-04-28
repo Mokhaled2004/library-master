@@ -50,8 +50,15 @@ $author = $_POST['author'];
                                   <?php 
 
 				
-								  $user_query=mysql_query("select * from book where book_title LIKE  '%$title%' OR author LIKE '%$author%'")or die(mysql_error());
-									while($row=mysql_fetch_array($user_query)){
+								  // Use parameterized query to prevent SQL injection
+								  $search_title = "%".$title."%";
+								  $search_author = "%".$author."%";
+								  $query = "select * from book where book_title LIKE ? OR author LIKE ?";
+								  $stmt = $con->prepare($query);
+								  $stmt->bind_param("ss", $search_title, $search_author);
+								  $stmt->execute() or die($stmt->error);
+								  $user_query = $stmt->get_result();
+									while($row=$user_query->fetch_array()){
 									$id=$row['book_id'];  
 									$cat_id=$row['category_id'];
 									$book_copies = $row['book_copies'];
@@ -78,7 +85,9 @@ $author = $_POST['author'];
 									 <td><?php echo $row['status']; ?></td>
 									
                                     </tr>
-									<?php  }  ?>
+									<?php  }  
+									$stmt->close();
+									?>
                            
                                 </tbody>
                             </table>

@@ -1,3 +1,7 @@
+<?php
+// Include secure HTTP headers configuration
+include('secure_headers.php');
+?>
 <!DOCTYPE html>
 <html>
 <head>

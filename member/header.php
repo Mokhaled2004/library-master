@@ -1,3 +1,7 @@
+<?php
+// Include secure HTTP headers configuration
+include('../secure_headers.php');
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -11,7 +15,6 @@
 			<link href="../css/font-awesome.css" rel="stylesheet" media="screen">
 			<link rel="stylesheet" type="text/css" href="../css/style.css" />
 			<link rel="stylesheet" type="text/css" href="../css/DT_bootstrap.css" />
-			<link rel="stylesheet" type="text/css" media="print" href="../css/print.css" />
 	
 	<!-- js -->			
     <script src="../js/jquery-1.7.2.min.js"></script>

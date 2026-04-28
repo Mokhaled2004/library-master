@@ -49,9 +49,13 @@ $to = $_POST['to'];
 								 
                                   <?php 
 								  
-								  
-								  $user_query=mysql_query("select * from book where date_added between '$from' and '$to'")or die(mysql_error());
-									while($row=mysql_fetch_array($user_query)){
+								  // Use parameterized query to prevent SQL injection
+								  $query = "select * from book where date_added between ? and ?";
+								  $stmt = $con->prepare($query);
+								  $stmt->bind_param("ss", $from, $to);
+								  $stmt->execute() or die($stmt->error);
+								  $user_query = $stmt->get_result();
+									while($row=$user_query->fetch_array()){
 									$id=$row['book_id'];  
 									$cat_id=$row['category_id'];
 									$book_copies = $row['book_copies'];
@@ -78,7 +82,9 @@ $to = $_POST['to'];
 									 <td><?php echo $row['status']; ?></td>
 									
                                     </tr>
-									<?php  }  ?>
+									<?php  }  
+									$stmt->close();
+									?>
                            
                                 </tbody>
                             </table>

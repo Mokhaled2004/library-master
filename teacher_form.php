@@ -109,8 +109,18 @@
 						$type=$_POST['type'];
 
 						$password=$_POST['password'];
-				  mysql_query("insert into member (firstname,lastname,username,gender,address,contact,type,password)
-				  values('$firstname','$lastname','$username','$gender','$address','$contact','$type','$password')")or die(mysql_error());  ?>
+						
+						// Hash the password using bcrypt
+						$hashed_password = password_hash($password, PASSWORD_BCRYPT);
+						
+						// Use parameterized query to prevent SQL injection
+						$query = "insert into member (firstname,lastname,username,gender,address,contact,type,password)
+						values(?,?,?,?,?,?,?,?)";
+						$stmt = $con->prepare($query);
+						$stmt->bind_param("ssssssss", $firstname, $lastname, $username, $gender, $address, $contact, $type, $hashed_password);
+						$stmt->execute() or die($stmt->error);
+						$stmt->close();
+				  ?>
 			<script type="text/javascript">
 			 window.location='success.php'; 
 			</script>
