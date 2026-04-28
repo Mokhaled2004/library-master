@@ -134,8 +134,18 @@
 						$year_level=$_POST['year_level'];
 
 						$password=$_POST['password'];
-				  mysql_query("insert into member (firstname,lastname,username,gender,address,roll,contact,type,year_level,password)
-				  values('$firstname','$lastname','$username','$gender','$address','$roll','$contact','$type','$year_level','$password')")or die(mysql_error());  ?>
+						
+						// Hash the password using bcrypt
+						$hashed_password = password_hash($password, PASSWORD_BCRYPT);
+						
+						// Use parameterized query to prevent SQL injection
+						$query = "insert into member (firstname,lastname,username,gender,address,roll,contact,type,year_level,password)
+						values(?,?,?,?,?,?,?,?,?,?)";
+						$stmt = $con->prepare($query);
+						$stmt->bind_param("ssssssssss", $firstname, $lastname, $username, $gender, $address, $roll, $contact, $type, $year_level, $hashed_password);
+						$stmt->execute() or die($stmt->error);
+						$stmt->close();
+				  ?>
 			<script type="text/javascript">
 			 window.location='success.php'; 
 			</script>

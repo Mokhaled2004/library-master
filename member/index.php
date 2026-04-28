@@ -34,18 +34,34 @@
 								session_start();
 								$username = $_POST['username'];
 								$password = $_POST['password'];
-								$query = "SELECT * FROM member WHERE username='$username' AND password='$password'";
-								$result = mysql_query($query)or die(mysql_error());
-								$num_row = mysql_num_rows($result);
-									$row=mysql_fetch_array($result);
-									if( $num_row > 0 ) {
+								
+								// Use parameterized query to prevent SQL injection
+								$query = "SELECT * FROM member WHERE username=?";
+								$stmt = $con->prepare($query);
+								$stmt->bind_param("s", $username);
+								$stmt->execute() or die($stmt->error);
+								$result = $stmt->get_result();
+								$num_row = $result->num_rows;
+								
+								if( $num_row > 0 ) {
+									$row=$result->fetch_array();
+									
+									// Verify the entered password against the stored hash
+									if(password_verify($password, $row['password'])) {
 										header('location:dashboard.php');
-								$_SESSION['id']=$row['member_id'];
+										$_SESSION['id']=$row['member_id'];
 									}
-									else{ ?>
-								<div class="alert alert-danger">Please Check Your Username and Password</div>		
+									else { ?>
+										<div class="alert alert-danger">Please Check Your Username and Password</div>		
+									<?php
+									}
+								}
+								else { ?>
+									<div class="alert alert-danger">Please Check Your Username and Password</div>		
 								<?php
-								}}
+								}
+								$stmt->close();
+								}
 								?>
 						</form>
 				

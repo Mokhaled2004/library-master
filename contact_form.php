@@ -64,7 +64,14 @@
 						$lastname=$_POST['last_name'];
 						$email=$_POST['email'];
 						$message=$_POST['message'];
-				  mysql_query("insert into contact (first_name,last_name,email,message) values('$firstname','$lastname','$email','$message')")or die(mysql_error());  ?>
+						
+						// Use parameterized query to prevent SQL injection
+						$query = "insert into contact (first_name,last_name,email,message) values(?,?,?,?)";
+						$stmt = $con->prepare($query);
+						$stmt->bind_param("ssss", $firstname, $lastname, $email, $message);
+						$stmt->execute() or die($stmt->error);
+						$stmt->close();
+				  ?>
 			<script type="text/javascript">
 			 window.location='success2.php'; 
 			</script>

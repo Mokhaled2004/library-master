@@ -45,15 +45,20 @@ $to = $_POST['to'];
 								 
                                 
 								  
-								   <?php $user_query=mysql_query("select * from borrow
-								LEFT JOIN member ON borrow.member_id = member.member_id
-								LEFT JOIN borrowdetails ON borrow.borrow_id = borrowdetails.borrow_id
-								LEFT JOIN book on borrowdetails.book_id =  book.book_id 
-								where borrowdetails.borrow_status = 'returned' and
-								borrowdetails.date_return between '$from' and '$to'
-								ORDER BY borrow.borrow_id DESC
-								  ")or die(mysql_error());
-									while($row=mysql_fetch_array($user_query)){
+								   <?php 
+								   // Use parameterized query to prevent SQL injection
+								   $query = "select * from borrow
+								   LEFT JOIN member ON borrow.member_id = member.member_id
+								   LEFT JOIN borrowdetails ON borrow.borrow_id = borrowdetails.borrow_id
+								   LEFT JOIN book on borrowdetails.book_id = book.book_id 
+								   where borrowdetails.borrow_status = 'returned' and
+								   borrowdetails.date_return between ? and ?
+								   ORDER BY borrow.borrow_id DESC";
+								   $stmt = $con->prepare($query);
+								   $stmt->bind_param("ss", $from, $to);
+								   $stmt->execute() or die($stmt->error);
+								   $user_query = $stmt->get_result();
+									while($row=$user_query->fetch_array()){
 									$id=$row['borrow_id'];
 									$book_id=$row['book_id'];
 									$borrow_details_id=$row['borrow_details_id'];
@@ -70,7 +75,9 @@ $to = $_POST['to'];
                                     <td><?php echo $row['due_date']; ?> </td>
 									<td><?php echo $row['date_return']; ?> </td>
 									</tr>
-									<?php  }  ?>
+									<?php  }  
+									$stmt->close();
+									?>
                                 </tbody>
                             </table>
 							
